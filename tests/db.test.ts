@@ -340,8 +340,11 @@ describe("Cheating flags (Phase 2)", () => {
   it("the same photo on two different cars is flagged as reused", async () => {
     const a = await rushedCar();
     const b = await rushedCar();
-    await db.query("update ticket_photos set dhash = 'f0f0f0f0f0f0f0f0', sha256 = 'samefile' where ticket_id = $1 and phase = 'after'", [a]);
-    await db.query("update ticket_photos set dhash = 'f0f0f0f0f0f0f0f1', sha256 = 'other' where ticket_id = $1 and phase = 'after'", [b]);
+    // a fresh fingerprint each run so leftovers from earlier runs can't match
+    const base = Math.floor(Math.random() * 0x7fffffff).toString(16).padStart(8, "0") + "f0f0f0f0";
+    const near = base.slice(0, 15) + (base[15] === "0" ? "1" : "0");
+    await db.query("update ticket_photos set dhash = $2, sha256 = $3 where ticket_id = $1 and phase = 'after'", [a, base, "a" + base]);
+    await db.query("update ticket_photos set dhash = $2, sha256 = $3 where ticket_id = $1 and phase = 'after'", [b, near, "b" + base]);
     const date = (await db.query("select business_date::text d from car_tickets where id = $1", [b])).rows[0].d;
     await ok(owner.rpc("refresh_flags", { p_location: loc, p_date: date }));
     const f = (await db.query("select title, details from flags where ticket_id = $1 and kind = 'reused_photo'", [b])).rows[0];
