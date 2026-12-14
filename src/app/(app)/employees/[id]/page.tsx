@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EmployeePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, location } = await getContext();
+  const { supabase, location, isOwner } = await getContext();
   const tz = location.timezone;
   const { data: emp } = await supabase.from("employees").select("*").eq("id", id).maybeSingle();
   if (!emp) notFound();
@@ -46,10 +46,14 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             <span className="font-bold">{hours(ms)} h</span> · {money(pay)}
           </p>
         </div>
-        <AddShift employeeId={id} />
+        {isOwner ? (
+          <AddShift employeeId={id} />
+        ) : (
+          <p className="text-xs text-zinc-500">Only the owner can fix clock times.</p>
+        )}
         <div className="mt-2 divide-y divide-zinc-100">
           {(entries ?? []).map((e) => (
-            <TimeEntryRow key={e.id} entry={e} tz={tz} label={`${dayLabel(e.business_date)} · ${time(e.clock_in_at, tz)} – ${e.clock_out_at ? time(e.clock_out_at, tz) : "still in"}`} />
+            <TimeEntryRow key={e.id} entry={e} tz={tz} canEdit={isOwner} label={`${dayLabel(e.business_date)} · ${time(e.clock_in_at, tz)} – ${e.clock_out_at ? time(e.clock_out_at, tz) : "still in"}`} />
           ))}
         </div>
       </div>

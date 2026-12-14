@@ -105,7 +105,7 @@ export default async function LaborPage({
             {r.employees.map((e) => (
               <tr key={e.employee_id}>
                 <td className="px-4 py-2.5">
-                  <Link href={`/admin/employees/${e.employee_id}`} className="font-semibold">
+                  <Link href={`/employees/${e.employee_id}`} className="font-semibold">
                     {e.name}
                   </Link>
                   <p className="text-xs text-zinc-500">

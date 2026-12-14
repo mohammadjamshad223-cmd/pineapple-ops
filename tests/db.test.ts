@@ -94,16 +94,18 @@ describe("MOD cannot go around the app", () => {
     expect(new Date(row.clock_in_at).getFullYear()).toBeGreaterThan(2025);
   });
 
-  it("cannot see wages", async () => {
-    const { data } = await mod.from("employee_pay_rates").select("*");
-    expect(data ?? []).toHaveLength(0);
-    const { data: o } = await owner.from("employee_pay_rates").select("*").eq("employee_id", employee);
-    expect(o?.length).toBe(1);
+  it("can see and set pay (owner allowed this); the change is audited", async () => {
+    const { data } = await mod.from("employee_pay_rates").select("*").eq("employee_id", employee);
+    expect(data?.length).toBe(1);
+    const added = (await ok(mod.rpc("save_employee", { p_location: loc, p_id: null, p_full_name: `Added by MOD ${Date.now()}`,
+      p_phone: null, p_hire_date: null, p_active: true, p_hourly_rate: 14 }))) as string;
+    const r = (await db.query("select hourly_rate from employee_pay_rates where employee_id = $1", [added])).rows[0];
+    expect(Number(r.hourly_rate)).toBe(14);
+    const a = (await db.query("select actor_label from audit_log where table_name = 'employee_pay_rates' and new_data->>'employee_id' = $1", [added])).rows[0];
+    expect(a.actor_label).toBe("Muhammad Rashid");
   });
 
-  it("cannot change pay, menu, or clock times", async () => {
-    const r1 = await mod.rpc("save_employee", { p_location: loc, p_id: employee, p_full_name: "x", p_phone: null, p_hire_date: null, p_active: true, p_hourly_rate: 99 });
-    expect(r1.error?.message).toMatch(/permission/i);
+  it("cannot change the menu or clock times", async () => {
     const entry = (await db.query("select id from time_entries where employee_id = $1", [employee])).rows[0].id;
     const r2 = await mod.rpc("edit_time_entry", { p_id: entry, p_clock_in_at: "2026-01-01T10:00:00Z", p_clock_out_at: null, p_reason: "x" });
     expect(r2.error?.message).toMatch(/permission/i);

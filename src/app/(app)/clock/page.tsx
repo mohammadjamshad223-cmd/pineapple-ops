@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getContext } from "@/lib/session";
 import { ActionButton } from "@/components/actions";
 import { clockIn, clockOut } from "@/app/actions/ops";
@@ -22,7 +23,12 @@ export default async function ClockPage() {
 
   return (
     <>
-      <h1 className="h1">Time clock</h1>
+      <div className="flex items-end justify-between gap-2">
+        <h1 className="h1">Time clock</h1>
+        <Link href="/employees" className="press btn btn-ghost px-3 text-sm">
+          Employees & pay
+        </Link>
+      </div>
       <p className="text-sm text-zinc-500">Tap to clock people in and out. Times are recorded by the server.</p>
       <div className="space-y-3">
         {(employees ?? []).map((e) => {
@@ -58,7 +64,7 @@ export default async function ClockPage() {
             </div>
           );
         })}
-        {(employees ?? []).length === 0 && <p className="card text-zinc-500">No employees yet. The owner adds them under Owner → Employees.</p>}
+        {(employees ?? []).length === 0 && <p className="card text-zinc-500">No employees yet. Tap Employees & pay to add them.</p>}
       </div>
     </>
   );

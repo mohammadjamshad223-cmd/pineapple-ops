@@ -20,7 +20,7 @@ These rules live **in the database**, so they hold even if someone skips the app
 | Live camera only | Photos come from the in-app camera (no gallery button). Each photo gets a fingerprint (`dhash`) so a reused photo can be caught (flagged in Phase 2). |
 | Nothing hard-deleted | `DELETE` is blocked on every business table. Tickets are voided with a reason. People and menu items are deactivated. |
 | Audit log | Every insert and change records who, when, old value, new value and reason. The log itself can't be edited or deleted, even by the owner. |
-| Wages private | Only the owner can read pay rates. The MOD sees labor **%** only, never dollars. |
+| Pay rates | The owner and the MOD can add employees and set pay (owner decision, Dec 2026); every change is in the audit log. Only the owner can fix clock times or open the labor/payroll report. |
 | Checklist status can't be faked | done / late / MISSED is calculated from server times and due times; it is never stored. |
 
 `tests/db.test.ts` proves each of these against a real database (19 tests).
@@ -184,4 +184,4 @@ curl -H "Authorization: Bearer $KEY" "https://pineapple-ops.vercel.app/api/v1/su
 **Grok 8:30 PM summary:** after creating a key, the API keys page shows a ready-made prompt. In Grok, create a daily task at 8:30 PM and paste it.
 
 ## Updating an existing database
-Each phase that changes the database comes with a paste-once file in `supabase/` (`phase2-update.sql`, `phase3-update.sql`). Run it in Supabase → SQL Editor **before** deploying that phase's code. New projects use `setup-all-in-one.sql`, which already includes everything.
+Each phase that changes the database comes with a paste-once file in `supabase/` (`phase2-update.sql`, `phase3-update.sql`, `mod-employees-update.sql`). Run it in Supabase → SQL Editor **before** deploying that phase's code. New projects use `setup-all-in-one.sql`, which already includes everything.

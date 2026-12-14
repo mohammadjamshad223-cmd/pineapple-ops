@@ -18,7 +18,7 @@ export default async function EmployeesPage() {
       <EmployeeForm />
       <div className="card divide-y divide-zinc-100 p-0">
         {(emps ?? []).map((e) => (
-          <Link key={e.id} href={`/admin/employees/${e.id}`} className="flex items-center justify-between p-4">
+          <Link key={e.id} href={`/employees/${e.id}`} className="flex items-center justify-between p-4">
             <span>
               <span className={`font-bold ${e.active ? "" : "text-zinc-400"}`}>{e.full_name}</span>
               {!e.active && <span className="chip ml-2 bg-zinc-200">inactive</span>}
