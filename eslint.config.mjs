@@ -15,6 +15,7 @@ const eslintConfig = [
     ignores: [
       "src/themes/**/*.d.ts",
       "src/themes/**/*.js",
+      "src/themes/**/*.mjs",
       "node_modules/**",
       ".next/**",
       "out/**",

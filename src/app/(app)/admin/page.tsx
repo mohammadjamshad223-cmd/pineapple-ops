@@ -1,30 +1,16 @@
-import Link from "next/link";
+import { requireOwner } from "@/lib/session";
+import { todayIn } from "@/lib/format";
+import { OwnerHub } from "./owner-hub";
 
-const LINKS = [
-  ["/admin/employees", "👷", "Employees & wages", "Add staff, set pay, fix clock times"],
-  ["/admin/menu", "💲", "Menu & prices", "Packages, add-ons, membership, discounts"],
-  ["/admin/checklists", "✅", "Checklists", "Opening, mid-shift, closing and per-car lists"],
-  ["/admin/photos", "📷", "Photo angles", "Which photos are required on every car"],
-  ["/members", "⭐", "Members", "Membership list"],
-  ["/admin/settings", "⚙️", "Location settings", "Hours and Google review link"],
-  ["/admin/audit", "📜", "Audit log", "Every change: who, what, when, old and new value"],
-];
+export const dynamic = "force-dynamic";
 
-export default function AdminHome() {
-  return (
-    <>
-      <h1 className="h1">Owner</h1>
-      <div className="grid gap-2">
-        {LINKS.map(([href, icon, title, sub]) => (
-          <Link key={href} href={href} className="card flex items-center gap-4">
-            <span className="text-3xl">{icon}</span>
-            <span>
-              <span className="block text-lg font-bold">{title}</span>
-              <span className="block text-sm text-zinc-500">{sub}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
-    </>
-  );
+export default async function AdminHome() {
+  const { supabase, location } = await requireOwner();
+  const today = todayIn(location.timezone);
+  const [{ count: openFlags }, { data: closed }] = await Promise.all([
+    supabase.from("flags").select("id", { count: "exact", head: true }).eq("location_id", location.id).is("reviewed_at", null),
+    supabase.from("car_tickets").select("total").eq("location_id", location.id).eq("business_date", today).eq("status", "closed"),
+  ]);
+  const revenue = (closed ?? []).reduce((a, t) => a + Number(t.total), 0);
+  return <OwnerHub openFlags={openFlags ?? 0} cars={closed?.length ?? 0} revenue={revenue} />;
 }

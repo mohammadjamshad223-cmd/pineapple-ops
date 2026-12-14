@@ -192,21 +192,21 @@
     --color-syntax-diff-header: transparent;
     --color-syntax-added-marker: var(--color-syntax-punctuation);
     --color-syntax-removed-marker: var(--color-syntax-punctuation);
-    --color-background-surface: light-dark(#FFFBF5, #211A12);
-    --color-background-body: light-dark(#FAEFE4, #180F02);
-    --color-background-card: light-dark(#FFFBF5, #211A12);
-    --color-background-popover: light-dark(#FFFBF5, #372F27);
-    --color-background-muted: light-dark(#211A120D, #211A1280);
-    --color-accent: light-dark(#8D5000, #FFB94A);
+    --color-background-surface: #ffffff;
+    --color-background-body: #f5f5f4;
+    --color-background-card: #ffffff;
+    --color-background-popover: light-dark(#FFFBF7, #33302C);
+    --color-background-muted: #f4f4f5;
+    --color-accent: #F2A305;
     --color-accent-muted: light-dark(color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 25%, transparent));
-    --color-neutral: light-dark(#211A121A, #EBE1D633);
-    --color-overlay: light-dark(#211A1266, #211A1299);
-    --color-overlay-hover: light-dark(#211A120D, #FFFFFF0D);
-    --color-overlay-pressed: light-dark(#211A121A, #FFFFFF1A);
-    --color-text-primary: light-dark(#211A12, #EBE1D6);
-    --color-text-secondary: light-dark(#504538, #B7A99A);
-    --color-text-disabled: light-dark(#9C8F80, #695C4F);
-    --color-text-accent: var(--color-accent);
+    --color-neutral: light-dark(#1E1B181A, #E6E2DD33);
+    --color-overlay: light-dark(#1E1B1866, #1E1B1899);
+    --color-overlay-hover: light-dark(#1E1B180D, #FFFFFF0D);
+    --color-overlay-pressed: light-dark(#1E1B181A, #FFFFFF1A);
+    --color-text-primary: light-dark(#1E1B18, #E6E2DD);
+    --color-text-secondary: light-dark(#4D463E, #B2AAA1);
+    --color-text-disabled: light-dark(#988F86, #655D55);
+    --color-text-accent: #9a6200;
     --color-on-dark: #ffffff;
     --color-on-light: #111111;
     --color-on-accent: #0a0a0a;
@@ -225,19 +225,19 @@
     --color-on-warning-muted: light-dark(#4b3900, #eec448);
     --color-on-error-muted: light-dark(#76000c, #ffaea7);
     --color-icon-accent: var(--color-accent);
-    --color-icon-primary: light-dark(#211A12, #EBE1D6);
-    --color-icon-secondary: light-dark(#504538, #B7A99A);
-    --color-icon-disabled: light-dark(#9C8F80, #695C4F);
+    --color-icon-primary: light-dark(#1E1B18, #E6E2DD);
+    --color-icon-secondary: light-dark(#4D463E, #B2AAA1);
+    --color-icon-disabled: light-dark(#988F86, #655D55);
     --color-success: light-dark(#198100, #64af4c);
     --color-warning: #ffce2f;
     --color-error: light-dark(#c9303a, #ff705d);
     --color-success-muted: light-dark(#bce0bb, #90ca903D);
     --color-error-muted: light-dark(#ffc4be, #ff98903D);
     --color-warning-muted: light-dark(#fae19e, #e2b6233D);
-    --color-border: light-dark(#211A121A, #FAEFE41A);
-    --color-border-emphasized: light-dark(#9C8F80, #736658);
-    --color-border-control: light-dark(#948778, #736658);
-    --color-skeleton: light-dark(#B7A99A, #504538);
+    --color-border: light-dark(#1E1B181A, #F5F0EB1A);
+    --color-border-emphasized: light-dark(#988F86, #6F675E);
+    --color-border-control: light-dark(#928A81, #6F675E);
+    --color-skeleton: light-dark(#B2AAA1, #4D463E);
     --color-shadow: light-dark(#0000001A, #0000004D);
     --color-tint-hover: light-dark(black, white);
     --color-background-red: light-dark(#ffc4be, #5b2b28);
@@ -295,8 +295,8 @@
     --shadow-inset-success: inset 0px 0px 0px 2px #2f7d334D;
     --shadow-inset-warning: inset 0px 0px 0px 2px #f8d36a4D;
     --shadow-inset-error: inset 0px 0px 0px 2px #de47454D;
-    --color-background-inverted: light-dark(#211A12, #FFFBF5);
-    --color-track: light-dark(#B7A99A, #504538);
+    --color-background-inverted: light-dark(#1E1B18, #FFFBF7);
+    --color-track: light-dark(#B2AAA1, #4D463E);
     --ease-entrance: cubic-bezier(0.3, 1.2, 0.5, 1);
     --ease-move: cubic-bezier(0.3, 1.2, 0.5, 1);
     --color-icon-info: var(--color-text-info);
@@ -720,6 +720,10 @@
 
 @layer astryx-theme {
 @scope ([data-astryx-theme="pineapple"]) to ([data-astryx-theme]) {
+  :scope {
+    --_theme-root-color-accent: var(--color-accent);
+  }
+
   [data-astryx-media="dark"], [data-astryx-media="light"] {
     --color-syntax-keyword: light-dark(#6b187c, #efa8ff);
     --color-syntax-string: light-dark(#0b5615, #a4d6a3);
@@ -739,19 +743,14 @@
     --color-syntax-removed: color-mix(in srgb, var(--color-error-muted) 25%, transparent);
     --color-syntax-added-marker: var(--color-syntax-punctuation);
     --color-syntax-removed-marker: var(--color-syntax-punctuation);
-    --color-background-surface: light-dark(#FFFBF5, #211A12);
-    --color-background-body: light-dark(#FAEFE4, #180F02);
-    --color-background-card: light-dark(#FFFBF5, #211A12);
-    --color-background-popover: light-dark(#FFFBF5, #372F27);
-    --color-background-muted: light-dark(#211A120D, #211A1280);
-    --color-accent-muted: light-dark(color-mix(in srgb, light-dark(#8D5000, #FFB94A) 20%, transparent), color-mix(in srgb, light-dark(#8D5000, #FFB94A) 25%, transparent));
-    --color-neutral: light-dark(#211A121A, #EBE1D633);
-    --color-overlay: light-dark(#211A1266, #211A1299);
-    --color-overlay-hover: light-dark(#211A120D, #FFFFFF0D);
-    --color-overlay-pressed: light-dark(#211A121A, #FFFFFF1A);
-    --color-text-secondary: light-dark(#504538, #B7A99A);
-    --color-text-disabled: light-dark(#9C8F80, #695C4F);
-    --color-text-accent: light-dark(#8D5000, #FFB94A);
+    --color-background-popover: light-dark(#FFFBF7, #33302C);
+    --color-accent-muted: light-dark(color-mix(in srgb, var(--_theme-root-color-accent) 20%, transparent), color-mix(in srgb, var(--_theme-root-color-accent) 25%, transparent));
+    --color-neutral: light-dark(#1E1B181A, #E6E2DD33);
+    --color-overlay: light-dark(#1E1B1866, #1E1B1899);
+    --color-overlay-hover: light-dark(#1E1B180D, #FFFFFF0D);
+    --color-overlay-pressed: light-dark(#1E1B181A, #FFFFFF1A);
+    --color-text-secondary: light-dark(#4D463E, #B2AAA1);
+    --color-text-disabled: light-dark(#988F86, #655D55);
     --color-on-success: light-dark(#ffffff, #111111);
     --color-on-error: light-dark(#ffffff, #111111);
     --color-info: light-dark(#0074e2, #6d9cfe);
@@ -765,18 +764,17 @@
     --color-on-success-muted: light-dark(#00490b, #90ca90);
     --color-on-warning-muted: light-dark(#4b3900, #eec448);
     --color-on-error-muted: light-dark(#76000c, #ffaea7);
-    --color-icon-accent: light-dark(#8D5000, #FFB94A);
-    --color-icon-secondary: light-dark(#504538, #B7A99A);
-    --color-icon-disabled: light-dark(#9C8F80, #695C4F);
+    --color-icon-secondary: light-dark(#4D463E, #B2AAA1);
+    --color-icon-disabled: light-dark(#988F86, #655D55);
     --color-success: light-dark(#198100, #64af4c);
     --color-error: light-dark(#c9303a, #ff705d);
     --color-success-muted: light-dark(#bce0bb, #90ca903D);
     --color-error-muted: light-dark(#ffc4be, #ff98903D);
     --color-warning-muted: light-dark(#fae19e, #e2b6233D);
-    --color-border: light-dark(#211A121A, #FAEFE41A);
-    --color-border-emphasized: light-dark(#9C8F80, #736658);
-    --color-border-control: light-dark(#948778, #736658);
-    --color-skeleton: light-dark(#B7A99A, #504538);
+    --color-border: light-dark(#1E1B181A, #F5F0EB1A);
+    --color-border-emphasized: light-dark(#988F86, #6F675E);
+    --color-border-control: light-dark(#928A81, #6F675E);
+    --color-skeleton: light-dark(#B2AAA1, #4D463E);
     --color-shadow: light-dark(#0000001A, #0000004D);
     --color-tint-hover: light-dark(black, white);
     --color-background-red: light-dark(#ffc4be, #5b2b28);
@@ -822,8 +820,8 @@
     --shadow-low: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
     --shadow-med: 0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)), 0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%));
     --shadow-high: 0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), 0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
-    --color-background-inverted: light-dark(#211A12, #FFFBF5);
-    --color-track: light-dark(#B7A99A, #504538);
+    --color-background-inverted: light-dark(#1E1B18, #FFFBF7);
+    --color-track: light-dark(#B2AAA1, #4D463E);
     --color-icon-info: var(--color-text-info);
     --color-icon-success: var(--color-text-success);
     --color-icon-warning: var(--color-text-warning);
