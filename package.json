@@ -14,6 +14,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@astryxdesign/cli": "^0.7.24",
+    "@astryxdesign/core": "^0.7.24",
+    "@astryxdesign/theme-neutral": "^0.7.24",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@heroicons/react": "^2.2.0",
+    "@lucasmarkes/hairline": "^0.5.1",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "date-fns": "^4.4.0",

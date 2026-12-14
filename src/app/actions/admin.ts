@@ -156,3 +156,29 @@ export async function saveLaborSettings(fd: FormData) {
     p_grace_min: num(fd, "labor_alert_grace_min"),
   });
 }
+
+// ---------- Phase 2: flags ----------
+export async function reviewFlag(flagId: string, note?: string) {
+  return callRpc("review_flag", { p_flag: flagId, p_note: note ?? null }, ["/admin", "/"]);
+}
+
+export async function reopenFlag(flagId: string) {
+  return callRpc("reopen_flag", { p_flag: flagId }, ["/admin", "/"]);
+}
+
+export async function addFlagComment(flagId: string, body: string) {
+  return callRpc("add_flag_comment", { p_flag: flagId, p_body: body }, ["/admin"]);
+}
+
+export async function saveFlagSettings(fd: FormData) {
+  const { location } = await getContext();
+  return callRpc("update_flag_settings", {
+    p_location: location.id,
+    p_rapid_count: num(fd, "flag_rapid_count"),
+    p_rapid_window_sec: num(fd, "flag_rapid_window_sec"),
+    p_photo_gap_sec: num(fd, "flag_photo_gap_sec"),
+    p_photo_span_sec: num(fd, "flag_photo_span_sec"),
+    p_reuse_bits: num(fd, "flag_reuse_bits"),
+    p_labor_ack_min: num(fd, "flag_labor_ack_min"),
+  }, ["/admin"]);
+}

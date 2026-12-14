@@ -1,4 +1,9 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@fontsource-variable/inter";
 
 :root {
   --brand: #f2a305;
@@ -14,7 +19,7 @@ html,
 body {
   background: #f4f4f5;
   color: #18181b;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -78,4 +83,14 @@ body {
     transform: none;
     opacity: 1;
   }
+}
+
+/* Hairline figures in Pineapple colors */
+.hairline-brand {
+  --hairline-plate: #ffffff;
+  --hairline-hi: #f2a305;
+  --hairline-edge: #52525b;
+  --hairline-mid: #a1a1aa;
+  --hairline-lo: #e4e4e7;
+  --hairline-stroke: 1.1;
 }
