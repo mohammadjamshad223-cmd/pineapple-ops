@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ActionForm } from "@/components/actions";
-import { saveLaborSettings, saveLocationSettings } from "@/app/actions/admin";
+import { saveFlagSettings, saveLaborSettings, saveLocationSettings } from "@/app/actions/admin";
 
 type Loc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -73,6 +73,43 @@ export function LaborSettingsForm({ loc }: { loc: Loc }) {
       </div>
       <button className="btn btn-dark w-full" onClick={() => setSaved(false)}>
         Save labor alert
+      </button>
+      {saved && <p className="text-center text-sm font-semibold text-emerald-700">Saved ✓</p>}
+    </ActionForm>
+  );
+}
+
+const FLAG_FIELDS: [string, string, string][] = [
+  ["flag_rapid_count", "Rushed list: this many check-offs…", "items"],
+  ["flag_rapid_window_sec", "…within this many seconds", "seconds"],
+  ["flag_photo_gap_sec", "Car photos closer together than", "seconds"],
+  ["flag_photo_span_sec", "Whole photo set faster than", "seconds"],
+  ["flag_reuse_bits", "Reused photo sensitivity (0 = exact copies only)", "0–16"],
+  ["flag_labor_ack_min", "Labor alert ignored for", "minutes"],
+];
+
+export function FlagSettingsForm({ loc }: { loc: Loc }) {
+  const [saved, setSaved] = useState(false);
+  return (
+    <ActionForm action={saveFlagSettings} onSuccess={() => setSaved(true)} className="card space-y-3">
+      <h2 className="h2">Flag sensitivity</h2>
+      <p className="text-sm text-zinc-500">
+        When the system flags something for you to check. Getting too many flags for normal work? Raise the numbers.
+        &quot;Too fast&quot; for each package is the minimum minutes in Menu &amp; prices.
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        {FLAG_FIELDS.map(([name, label, unit]) => (
+          <div key={name}>
+            <label className="label" htmlFor={name}>{label}</label>
+            <div className="relative">
+              <input id={name} name={name} type="number" min="0" defaultValue={loc[name]} className="input pr-16" />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400">{unit}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button className="btn btn-dark w-full" onClick={() => setSaved(false)}>
+        Save flag settings
       </button>
       {saved && <p className="text-center text-sm font-semibold text-emerald-700">Saved ✓</p>}
     </ActionForm>

@@ -3,6 +3,7 @@ import { getContext } from "@/lib/session";
 import type { ChecklistItem } from "@/lib/queries";
 import { ChecklistItemRow } from "@/components/checklist-item";
 import { signPhotoPaths } from "@/lib/photos";
+import { Figure } from "@/components/figure";
 
 export const dynamic = "force-dynamic";
 
@@ -24,10 +25,23 @@ export default async function RunPage({ params }: { params: Promise<{ runId: str
     <>
       <div className="flex items-end justify-between">
         <h1 className="h1">{list[0].run_name}</h1>
-        <span className="text-lg font-bold">
+        <span className="text-lg font-bold tabular-nums">
           {done}/{list.length}
         </span>
       </div>
+      <div className="flex h-2 overflow-hidden rounded-full bg-zinc-200">
+        <div
+          className={`rounded-full transition-[width] duration-700 ease-out ${done === list.length ? "bg-emerald-500" : "bg-brand"}`}
+          style={{ width: `${(done / list.length) * 100}%` }}
+        />
+      </div>
+      {done === list.length && (
+        <div className="card text-center">
+          <Figure name="Settle" label="Pieces settled into place" size={150} />
+          <p className="text-xl font-extrabold">All done</p>
+          <p className="text-sm text-zinc-500">Every item on this list is checked off.</p>
+        </div>
+      )}
       <p className="text-sm text-zinc-500">
         Do each task, then check it off. Every check gets a server timestamp; checking several in a few seconds gets flagged.
       </p>

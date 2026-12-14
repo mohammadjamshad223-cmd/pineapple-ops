@@ -305,3 +305,80 @@ describe("Labor % alert", () => {
     await ok(owner.rpc("update_labor_settings", { p_location: loc, p_target_pct: 37, p_grace_min: 60 }));
   });
 });
+
+// A car pushed through every step in a few seconds: exactly what the flags should catch.
+async function rushedCar() {
+  const t = await newTicket();
+  await photos(t, "before");
+  await ok(mod.rpc("advance_ticket", { p_ticket: t }));
+  await ok(mod.rpc("set_ticket_package", { p_ticket: t, p_package: pkg.starter, p_is_upsell: false }));
+  await ok(mod.rpc("record_no_pitch", { p_ticket: t, p_reason: "Customer in a hurry" }));
+  await ok(mod.rpc("advance_ticket", { p_ticket: t }));
+  for (const i of await items(t, "service")) await ok(mod.rpc("complete_checklist_item", { p_item: i.id }));
+  await ok(mod.rpc("advance_ticket", { p_ticket: t }));
+  await photos(t, "after");
+  await ok(mod.rpc("advance_ticket", { p_ticket: t }));
+  for (const i of await items(t, "closing")) {
+    await ok(mod.rpc("complete_checklist_item", { p_item: i.id, p_value: i.item_type === "choice" ? i.options[0] : null }));
+  }
+  await ok(mod.rpc("close_ticket", { p_ticket: t, p_payment: "cash" }));
+  return t;
+}
+
+describe("Cheating flags (Phase 2)", () => {
+  it("a car rushed through in seconds is flagged: too fast, photos too close together", async () => {
+    const t = await rushedCar();
+    const date = (await db.query("select business_date::text d from car_tickets where id = $1", [t])).rows[0].d;
+    await ok(owner.rpc("refresh_flags", { p_location: loc, p_date: date }));
+    const kinds = (await db.query("select kind, severity from flags where ticket_id = $1", [t])).rows;
+    expect(kinds.map((k) => k.kind)).toEqual(expect.arrayContaining(["fast_ticket", "photo_burst"]));
+    expect(kinds.find((k) => k.kind === "photo_burst")!.severity).toBe("high");
+    // running the check again never duplicates
+    expect(await ok(owner.rpc("refresh_flags", { p_location: loc, p_date: date }))).toBe(0);
+  });
+
+  it("the same photo on two different cars is flagged as reused", async () => {
+    const a = await rushedCar();
+    const b = await rushedCar();
+    // a fresh fingerprint each run so leftovers from earlier runs can't match
+    const base = Math.floor(Math.random() * 0x7fffffff).toString(16).padStart(8, "0") + "f0f0f0f0";
+    const near = base.slice(0, 15) + (base[15] === "0" ? "1" : "0");
+    await db.query("update ticket_photos set dhash = $2, sha256 = $3 where ticket_id = $1 and phase = 'after'", [a, base, "a" + base]);
+    await db.query("update ticket_photos set dhash = $2, sha256 = $3 where ticket_id = $1 and phase = 'after'", [b, near, "b" + base]);
+    const date = (await db.query("select business_date::text d from car_tickets where id = $1", [b])).rows[0].d;
+    await ok(owner.rpc("refresh_flags", { p_location: loc, p_date: date }));
+    const f = (await db.query("select title, details from flags where ticket_id = $1 and kind = 'reused_photo'", [b])).rows[0];
+    expect(f.title).toMatch(/matches car #/);
+    expect(f.details.distance).toBe(1);
+  });
+
+  it("the MOD cannot see, review or hide flags", async () => {
+    const { data } = await mod.from("flags").select("id").limit(5);
+    expect(data ?? []).toHaveLength(0);
+    const flag = (await db.query("select id from flags where location_id = $1 limit 1", [loc])).rows[0].id;
+    expect((await mod.rpc("review_flag", { p_flag: flag, p_note: "fine" })).error?.message).toMatch(/permission/i);
+    expect((await mod.rpc("nightly_report", { p_location: loc })).error?.message).toMatch(/permission/i);
+    const del = await db.query("delete from flags where id = $1", [flag]).catch((e) => e);
+    expect(String(del.message)).toMatch(/not allowed/);
+  });
+
+  it("owner reviews a flag with a note; it is logged with who and when", async () => {
+    const flag = (await db.query("select id from flags where location_id = $1 and reviewed_at is null limit 1", [loc])).rows[0].id;
+    await ok(owner.rpc("review_flag", { p_flag: flag, p_note: "Talked to the MOD about it" }));
+    const row = (await db.query("select reviewed_at, reviewed_by_label from flags where id = $1", [flag])).rows[0];
+    expect(row.reviewed_at).not.toBeNull();
+    expect(row.reviewed_by_label).toBe("Mohammad");
+    const c = (await db.query("select body, author_label from flag_comments where flag_id = $1", [flag])).rows;
+    expect(c).toEqual([{ body: "Talked to the MOD about it", author_label: "Mohammad" }]);
+    const audit = (await db.query("select count(*)::int n from audit_log where table_name = 'flags' and row_id = $1 and action = 'update'", [flag])).rows[0].n;
+    expect(audit).toBeGreaterThanOrEqual(1);
+  });
+
+  it("nightly report has the day's numbers, flags and last-week comparison", async () => {
+    const r = (await ok(owner.rpc("nightly_report", { p_location: loc }))) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(r.totals.cars).toBeGreaterThan(0);
+    expect(r).toHaveProperty("last_week.revenue");
+    expect(r.flags.length).toBeGreaterThan(0);
+    expect(r.labor).toHaveProperty("labor_pct");
+  });
+});

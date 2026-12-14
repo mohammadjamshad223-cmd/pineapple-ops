@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { RegisterSW } from "@/components/register-sw";
+import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
   title: "Pineapple Ops",
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="antialiased">
-        {children}
+        <Providers>{children}</Providers>
         <RegisterSW />
       </body>
     </html>

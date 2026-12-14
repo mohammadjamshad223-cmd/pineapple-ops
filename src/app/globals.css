@@ -1,4 +1,9 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@fontsource-variable/inter";
 
 :root {
   --brand: #f2a305;
@@ -12,45 +17,45 @@
 
 html,
 body {
-  background: #f4f4f5;
+  background: #f5f5f4;
   color: #18181b;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 disabled:shadow-none;
+    @apply inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-2xl px-4 text-base font-bold transition-[transform,background-color,box-shadow,color] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 disabled:shadow-none;
   }
   .btn-lg {
     @apply min-h-16 text-lg;
   }
   .btn-primary {
-    @apply bg-brand text-black hover:bg-brand-dark;
+    @apply bg-brand text-black shadow-[0_6px_16px_-6px_rgba(242,163,5,0.7)] hover:bg-brand-dark;
   }
   .btn-dark {
-    @apply bg-zinc-900 text-white hover:bg-zinc-800;
+    @apply bg-zinc-900 text-white shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)] hover:bg-zinc-800;
   }
   .btn-green {
-    @apply bg-emerald-600 text-white hover:bg-emerald-700;
+    @apply bg-emerald-600 text-white shadow-[0_6px_16px_-8px_rgba(5,150,105,0.7)] hover:bg-emerald-700;
   }
   .btn-danger {
     @apply bg-red-600 text-white hover:bg-red-700;
   }
   .btn-ghost {
-    @apply border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50;
+    @apply bg-white text-zinc-800 ring-1 ring-black/10 hover:bg-zinc-50;
   }
   .card {
-    @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200;
+    @apply rounded-3xl bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] ring-1 ring-black/5;
   }
   .input {
-    @apply block min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/40;
+    @apply block min-h-12 w-full rounded-2xl border border-zinc-200 bg-white px-3.5 text-base outline-none transition-[border-color,box-shadow] duration-150 focus:border-brand focus:ring-4 focus:ring-brand/25;
   }
   .label {
     @apply mb-1 block text-sm font-semibold text-zinc-600;
   }
   .h1 {
-    @apply text-2xl font-extrabold tracking-tight;
+    @apply text-[1.75rem] font-extrabold leading-tight tracking-tight;
   }
   .h2 {
     @apply text-lg font-bold;
@@ -77,5 +82,50 @@ body {
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+/* Hairline figures in Pineapple colors */
+.hairline-brand {
+  --hairline-plate: #ffffff;
+  --hairline-hi: #f2a305;
+  --hairline-edge: #52525b;
+  --hairline-mid: #a1a1aa;
+  --hairline-lo: #e4e4e7;
+  --hairline-stroke: 1.1;
+}
+
+/* ---------- motion: every screen slides in gently; taps feel physical ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: fade-up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fade-up > * {
+  animation: fade-up 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.fade-up > *:nth-child(2) { animation-delay: 40ms; }
+.fade-up > *:nth-child(3) { animation-delay: 80ms; }
+.fade-up > *:nth-child(4) { animation-delay: 120ms; }
+.fade-up > *:nth-child(5) { animation-delay: 160ms; }
+.fade-up > *:nth-child(n + 6) { animation-delay: 200ms; }
+.press {
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms;
+}
+.press:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .fade-up > * {
+    animation: none;
   }
 }

@@ -13,6 +13,9 @@ const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     ignores: [
+      "src/themes/**/*.d.ts",
+      "src/themes/**/*.js",
+      "src/themes/**/*.mjs",
       "node_modules/**",
       ".next/**",
       "out/**",

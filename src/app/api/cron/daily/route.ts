@@ -9,6 +9,7 @@ export const maxDuration = 60;
  * Nightly job (Vercel Cron, see vercel.json):
  *   1. Deletes photo FILES older than 7 days (records and timestamps are kept).
  *   2. Makes sure every active location has today's day + checklists.
+ *   3. Runs the cheating-flag check on yesterday and today (Phase 2).
  * Protected by CRON_SECRET (Vercel sends it automatically as a Bearer token).
  */
 export async function GET(req: Request) {
@@ -37,5 +38,7 @@ export async function GET(req: Request) {
     deleted += paths.length;
   }
   const { data: days } = await admin.rpc("ensure_today_all");
-  return NextResponse.json({ ok: true, photosDeleted: deleted, locations: days });
+  const { data: flags, error: flagErr } = await admin.rpc("detect_flags_all");
+  if (flagErr) return NextResponse.json({ error: flagErr.message }, { status: 500 });
+  return NextResponse.json({ ok: true, photosDeleted: deleted, locations: days, newFlags: flags });
 }

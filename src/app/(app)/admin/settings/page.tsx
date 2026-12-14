@@ -1,5 +1,5 @@
 import { getContext } from "@/lib/session";
-import { LaborSettingsForm, SettingsForm } from "./settings-form";
+import { FlagSettingsForm, LaborSettingsForm, SettingsForm } from "./settings-form";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +11,7 @@ export default async function SettingsPage() {
       <h1 className="h1">{location.name} settings</h1>
       <SettingsForm loc={data} />
       <LaborSettingsForm loc={data} />
+      <FlagSettingsForm loc={data} />
     </>
   );
 }

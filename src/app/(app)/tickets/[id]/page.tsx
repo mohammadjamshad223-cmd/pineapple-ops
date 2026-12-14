@@ -12,6 +12,9 @@ import { ClosingStep } from "./closing-step";
 import { TicketSummary } from "./summary";
 import { TicketTools } from "./tools";
 import { Timer } from "./timer";
+import { Figure } from "@/components/figure";
+import { TicketFlags } from "./ticket-flags";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +39,12 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
     supabase.from("ticket_crew").select("event, employee:employees(full_name)").eq("ticket_id", id),
     supabase.from("locations").select("google_review_url").eq("id", t.location_id).single(),
   ]);
+  // Owner only (RLS): any cheating flags on this car.
+  const flags = isOwner
+    ? ((await supabase.from("flags").select("id, kind, severity, title, reviewed_at").eq("ticket_id", id)).data ?? [])
+    : [];
+  const justClosed =
+    t.status === "closed" && t.closed_at && Date.now() - new Date(t.closed_at).getTime() < 10 * 60 * 1000;
 
   const currentPhotos = (photos.data ?? []).filter((p) => !p.superseded_at);
   const urls = await signPhotoPaths(currentPhotos.filter((p) => !p.file_deleted_at).map((p) => p.storage_path));
@@ -96,7 +105,20 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
         )}
       </div>
 
+      {flags.length > 0 && <TicketFlags flags={flags} />}
+
       {open && <Stepper status={t.status} />}
+
+      {justClosed && (
+        <div className="card overflow-hidden bg-zinc-900 text-center text-white ring-0">
+          <Figure name="Settle" label="Pieces settling into place" size={160} />
+          <p className="text-2xl font-extrabold">Car #{t.ticket_no} done!</p>
+          <p className="mb-4 text-sm text-zinc-400">Nice work. Everything is saved.</p>
+          <Link href="/tickets/new" className="btn btn-primary btn-lg w-full">
+            Start the next car
+          </Link>
+        </div>
+      )}
 
       {t.status === "before_photos" && (
         <PhotoStep ticketId={id} phase="before" slots={slotList} nextLabel="Next: Choose package" />

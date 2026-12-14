@@ -6,6 +6,11 @@ import { STATUS_LABEL, minutesBetween, duration, time, money } from "@/lib/forma
 import { ActionButton, ReasonButton } from "@/components/actions";
 import { checkLabor, closeToday, reopenToday } from "@/app/actions/ops";
 import { LaborCard } from "@/components/labor-watcher";
+import { Figure } from "@/components/figure";
+import { PlusIcon, ChevronRightIcon, ChartBarIcon } from "@heroicons/react/24/solid";
+
+// How far along a car is, for the little progress bar on each row.
+const STEP: Record<string, number> = { before_photos: 1, package: 2, service: 3, after_photos: 4, closing: 5 };
 
 export const dynamic = "force-dynamic";
 
@@ -58,32 +63,63 @@ export default async function Home() {
           )}
         </div>
       ) : (
-        <Link href="/tickets/new" className="btn btn-primary btn-lg w-full text-xl">
-          + New Car
+        <Link href="/tickets/new" className="btn btn-primary btn-lg w-full gap-3 text-xl">
+          <span className="flex size-9 items-center justify-center rounded-full bg-black/10">
+            <PlusIcon className="size-6" />
+          </span>
+          New Car
         </Link>
       )}
 
       <ClockedInBar people={people} tz={tz} />
       <LaborCard initial={labor} />
 
-      {active.length > 0 && (
+      {!day.is_closed && (
         <div className="card">
-          <h2 className="h2 mb-2">Cars in progress</h2>
-          <ul className="divide-y divide-zinc-100">
-            {active.map((t) => (
-              <li key={t.id}>
-                <Link href={`/tickets/${t.id}`} className="flex items-center justify-between py-3">
-                  <span>
-                    <span className="font-bold">#{t.ticket_no}</span> {t.color} {t.make} {t.model}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <span className="chip bg-amber-100 text-amber-900">{STATUS_LABEL[t.status]}</span>
-                    <span className="text-sm text-zinc-500">{duration(minutesBetween(t.opened_at, null))}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mb-1 flex items-center justify-between">
+            <h2 className="h2">Cars in progress</h2>
+            {active.length > 0 && <span className="chip bg-zinc-900 text-white">{active.length}</span>}
+          </div>
+          {active.length === 0 ? (
+            <div className="py-2 text-center">
+              <Figure name="Slow" label="Empty conveyor belt" size={150} />
+              <p className="font-semibold">No cars on the line</p>
+              <p className="text-sm text-zinc-500">Tap New Car when the next one pulls in.</p>
+            </div>
+          ) : (
+            <ul className="-mx-2">
+              {active.map((t) => (
+                <li key={t.id}>
+                  <Link
+                    href={`/tickets/${t.id}`}
+                    className="press flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-zinc-50 active:bg-zinc-100"
+                  >
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand/20 text-base font-extrabold text-black">
+                      {t.ticket_no}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">
+                        {t.color} {t.make} {t.model}
+                      </span>
+                      <span className="mt-1 flex items-center gap-2">
+                        <span className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100">
+                          <span
+                            className="rounded-full bg-brand transition-all duration-500"
+                            style={{ width: `${((STEP[t.status] ?? 0) / 5) * 100}%` }}
+                          />
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-zinc-500">{STATUS_LABEL[t.status]}</span>
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-xs tabular-nums text-zinc-500">
+                      {duration(minutesBetween(t.opened_at, null))}
+                    </span>
+                    <ChevronRightIcon className="size-4 shrink-0 text-zinc-300" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
@@ -91,18 +127,30 @@ export default async function Home() {
         <h2 className="h2 mb-2">Shift checklists</h2>
         <div className="grid gap-2">
           {runs.map((r) => (
-            <Link key={r.id} href={`/checklists/${r.id}`} className="flex items-center justify-between rounded-xl bg-zinc-50 p-3 ring-1 ring-zinc-200">
-              <span>
-                <span className="font-bold">{r.name}</span>
-                <span className="block text-xs text-zinc-500">
-                  {r.nextDue ? `Next due ${time(r.nextDue, tz)}` : r.done === r.total ? "Complete" : ""}
+            <Link
+              key={r.id}
+              href={`/checklists/${r.id}`}
+              className="press block rounded-2xl bg-zinc-50 p-3 ring-1 ring-black/5 transition-colors hover:bg-zinc-100"
+            >
+              <span className="flex items-center justify-between">
+                <span>
+                  <span className="font-bold">{r.name}</span>
+                  <span className="block text-xs text-zinc-500">
+                    {r.nextDue ? `Next due ${time(r.nextDue, tz)}` : r.done === r.total ? "Complete ✓" : ""}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
+                  {r.missed > 0 && <span className="chip bg-red-100 text-red-800">{r.missed} missed</span>}
+                  <span className="text-sm font-bold tabular-nums">
+                    {r.done}/{r.total}
+                  </span>
                 </span>
               </span>
-              <span className="flex items-center gap-2">
-                {r.missed > 0 && <span className="chip bg-red-100 text-red-800">{r.missed} missed</span>}
-                <span className="chip bg-zinc-200 text-zinc-800">
-                  {r.done}/{r.total}
-                </span>
+              <span className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-zinc-200">
+                <span
+                  className={`rounded-full transition-all duration-500 ${r.missed ? "bg-red-500" : r.done === r.total ? "bg-emerald-500" : "bg-brand"}`}
+                  style={{ width: `${r.total ? (r.done / r.total) * 100 : 0}%` }}
+                />
               </span>
             </Link>
           ))}
@@ -111,11 +159,19 @@ export default async function Home() {
       </div>
 
       {isOwner && (
-        <div className="card">
-          <p className="text-sm text-zinc-500">Today so far</p>
-          <p className="text-2xl font-extrabold">{money(closed.reduce((s, t) => s + Number(t.total), 0))}</p>
-          <p className="text-xs text-zinc-500">Full nightly dashboard arrives in Phase 2.</p>
-        </div>
+        <Link href="/admin/report" className="press card flex items-center gap-4 bg-zinc-900 text-white ring-0">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-brand text-black">
+            <ChartBarIcon className="size-6" />
+          </span>
+          <span className="flex-1">
+            <span className="block text-sm text-zinc-400">Today so far</span>
+            <span className="block text-2xl font-extrabold tabular-nums">
+              {money(closed.reduce((s, t) => s + Number(t.total), 0))}
+            </span>
+            <span className="block text-xs text-zinc-400">Open the nightly report</span>
+          </span>
+          <ChevronRightIcon className="size-5 text-zinc-500" />
+        </Link>
       )}
 
       {!day.is_closed && (
