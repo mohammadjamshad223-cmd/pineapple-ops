@@ -6,7 +6,7 @@ import { toLocalInput } from "@/lib/format";
 
 type Entry = { id: string; clock_in_at: string; clock_out_at: string | null; edited: boolean; voided_at: string | null };
 
-export function TimeEntryRow({ entry: e, tz, label }: { entry: Entry; tz: string; label: string }) {
+export function TimeEntryRow({ entry: e, tz, label, canEdit }: { entry: Entry; tz: string; label: string; canEdit: boolean }) {
   const [edit, setEdit] = useState(false);
   const hrs = e.clock_out_at ? ((new Date(e.clock_out_at).getTime() - new Date(e.clock_in_at).getTime()) / 3600000).toFixed(2) : "—";
   return (
@@ -18,14 +18,14 @@ export function TimeEntryRow({ entry: e, tz, label }: { entry: Entry; tz: string
         </span>
         <span className="flex items-center gap-2">
           <span className="text-sm font-bold">{hrs} h</span>
-          {!e.voided_at && (
+          {canEdit && !e.voided_at && (
             <button className="text-sm font-semibold underline" onClick={() => setEdit(!edit)}>
               {edit ? "Close" : "Edit"}
             </button>
           )}
         </span>
       </div>
-      {edit && (
+      {canEdit && edit && (
         <div className="mt-2 space-y-2">
           <ActionForm action={editTimeEntry.bind(null, e.id)} onSuccess={() => setEdit(false)} className="space-y-2 rounded-xl bg-zinc-50 p-3">
             <div className="grid grid-cols-2 gap-2">

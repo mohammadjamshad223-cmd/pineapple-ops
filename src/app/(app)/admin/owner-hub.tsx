@@ -27,7 +27,7 @@ import { money } from "@/lib/format";
 const LINKS = [
   ["/admin/labor", ClockIcon, "Labor", "Hours, pay and labor % by week or month, payroll CSV"],
   ["/admin/inventory", ArchiveBoxIcon, "Inventory", "Opening and closing counts, usage, items"],
-  ["/admin/employees", UserGroupIcon, "Employees & wages", "Add staff, set pay, fix clock times"],
+  ["/employees", UserGroupIcon, "Employees & wages", "Add staff, set pay (MOD can too), fix clock times"],
   ["/admin/menu", CurrencyDollarIcon, "Menu & prices", "Packages, add-ons, membership, discounts"],
   ["/admin/checklists", ClipboardDocumentListIcon, "Checklists", "Opening, mid-shift, closing and per-car lists"],
   ["/admin/photos", CameraIcon, "Photo angles", "Which photos every car needs"],

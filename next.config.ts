@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The employees screen moved out of the owner area when the MOD got access to it.
+  async redirects() {
+    return [{ source: "/admin/employees/:path*", destination: "/employees/:path*", permanent: false }];
+  },
 };
 
 export default nextConfig;

@@ -184,4 +184,4 @@ curl -H "Authorization: Bearer $KEY" "https://pineapple-ops.vercel.app/api/v1/su
 **Grok 8:30 PM summary:** after creating a key, the API keys page shows a ready-made prompt. In Grok, create a daily task at 8:30 PM and paste it.
 
 ## Updating an existing database
-Each phase that changes the database comes with a paste-once file in `supabase/` (`phase2-update.sql`, `phase3-update.sql`). Run it in Supabase → SQL Editor **before** deploying that phase's code. New projects use `setup-all-in-one.sql`, which already includes everything.
+Each phase that changes the database comes with a paste-once file in `supabase/` (`phase2-update.sql`, `phase3-update.sql`, `mod-employees-update.sql`). Run it in Supabase → SQL Editor **before** deploying that phase's code. New projects use `setup-all-in-one.sql`, which already includes everything.
