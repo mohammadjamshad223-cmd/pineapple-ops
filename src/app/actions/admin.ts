@@ -1,6 +1,6 @@
 "use server";
 // Owner-only settings. The database re-checks the owner role on every call.
-import { callRpc } from "@/lib/rpc";
+import { callRpc, type ActionResult } from "@/lib/rpc";
 import { getContext } from "@/lib/session";
 import { fromLocalInput } from "@/lib/format";
 
@@ -181,4 +181,53 @@ export async function saveFlagSettings(fd: FormData) {
     p_reuse_bits: num(fd, "flag_reuse_bits"),
     p_labor_ack_min: num(fd, "flag_labor_ack_min"),
   }, ["/admin"]);
+}
+
+export async function saveInventoryItem(fd: FormData) {
+  const { location } = await getContext();
+  return callRpc(
+    "save_inventory_item",
+    {
+      p_location: location.id,
+      p_id: s(fd, "id"),
+      p_name: s(fd, "name"),
+      p_category: s(fd, "category"),
+      p_unit: s(fd, "unit"),
+      p_low_level: num(fd, "low_level"),
+      p_sort: num(fd, "sort"),
+      p_active: fd.has("active_present") ? bool(fd, "active") : true,
+    },
+    ["/admin/inventory", "/inventory"],
+  );
+}
+
+/** Make a new API key. The full key is returned ONCE and never stored. */
+export async function createApiKey(fd: FormData): Promise<ActionResult<{ key: string }>> {
+  const { location } = await requireOwnerCtx();
+  const { generateApiKey } = await import("@/lib/api");
+  const k = generateApiKey();
+  const res = await callRpc(
+    "create_api_key",
+    {
+      p_location: location.id,
+      p_label: s(fd, "label"),
+      p_key_hash: k.hash,
+      p_prefix: k.prefix,
+      p_include_wages: bool(fd, "include_wages"),
+      p_can_write: bool(fd, "can_write"),
+    },
+    ["/admin/api-keys"],
+  );
+  if (!res.ok) return res;
+  return { ok: true, data: { key: k.key } };
+}
+
+export async function revokeApiKey(id: string) {
+  return callRpc("revoke_api_key", { p_id: id }, ["/admin/api-keys"]);
+}
+
+async function requireOwnerCtx() {
+  const ctx = await getContext();
+  if (!ctx.isOwner) throw new Error("Owner only");
+  return ctx;
 }

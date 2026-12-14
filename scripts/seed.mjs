@@ -105,4 +105,48 @@ if (error) {
   process.exit(1);
 }
 console.log("  ✓", JSON.stringify(data));
+
+if (withSample && data?.sample) {
+  console.log("Adding sample inventory counts…");
+  await sampleInventory(data.sample, data.days ?? 15);
+}
 console.log("\nDone. Sign in with the OWNER_EMAIL / MOD_EMAIL passwords you set.");
+
+// Sample opening/closing counts for the sample location: steady daily use,
+// restocks when low, and one jug that "goes missing" overnight 3 days ago.
+async function sampleInventory(locationId, days) {
+  const { data: items, error } = await admin
+    .from("inventory_items")
+    .select("id, name, unit")
+    .eq("location_id", locationId)
+    .order("sort");
+  if (error) throw error;
+  const { data: loc } = await admin.from("locations").select("timezone").eq("id", locationId).single();
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: loc?.timezone ?? "America/Chicago" }).format(new Date());
+  const day = (n) => new Date(Date.parse(today + "T12:00:00Z") - n * 86400000).toISOString().slice(0, 10);
+  const rows = [];
+  for (const [idx, it] of items.entries()) {
+    const gal = /gal/.test(it.unit);
+    const full = gal ? 10 : 12;
+    const use = gal ? 0.5 + (idx % 4) * 0.25 : 1 + (idx % 3);
+    let onHand = full;
+    for (let n = days; n >= 1; n--) {
+      const d = day(n);
+      if (onHand < use * 2) onHand = full; // restocked overnight
+      if (n === 3 && idx === 0) onHand -= 3; // planted: product missing overnight
+      const open = Math.round(onHand * 4) / 4;
+      const used = Math.round(use * (0.7 + ((n * 7 + idx * 3) % 7) / 10) * 4) / 4;
+      const close = Math.max(0, Math.round((open - used) * 4) / 4);
+      rows.push({ location_id: locationId, business_date: d, kind: "opening", item_id: it.id, quantity: open });
+      rows.push({ location_id: locationId, business_date: d, kind: "closing", item_id: it.id, quantity: close });
+      onHand = close;
+    }
+  }
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error: insErr } = await admin
+      .from("inventory_counts")
+      .upsert(rows.slice(i, i + 500), { onConflict: "location_id,business_date,kind,item_id", ignoreDuplicates: true });
+    if (insErr) throw insErr;
+  }
+  console.log(`  ✓ ${rows.length} counts`);
+}

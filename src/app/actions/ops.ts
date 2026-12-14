@@ -65,3 +65,17 @@ export async function checkLabor(): Promise<LaborStatus | null> {
 export async function acknowledgeLaborAlert(alertId: string) {
   return callRpc("acknowledge_labor_alert", { p_alert: alertId }, []);
 }
+
+/** Save an opening or closing inventory count. counts: item id → quantity (blank = skip). */
+export async function saveInventoryCount(
+  kind: "opening" | "closing",
+  counts: { item_id: string; quantity: number }[],
+  date?: string,
+): Promise<ActionResult<number>> {
+  const { location } = await getContext();
+  return callRpc<number>(
+    "save_inventory_count",
+    { p_location: location.id, p_kind: kind, p_counts: counts, p_date: date ?? null },
+    ["/", "/inventory", "/admin/inventory", "/admin/report"],
+  );
+}

@@ -114,7 +114,9 @@ begin
     (p_location, v_tpl, 'Final inspection: no water spots, streaks or missed areas', 'check', null, 'service', 99),
     (p_location, v_tpl, 'Final walkaround with the customer', 'check', null, 'closing', 1),
     (p_location, v_tpl, 'Asked for a Google review (showed QR code)', 'choice',
-       '["Asked - customer will leave a review", "Asked - customer declined"]'::jsonb, 'closing', 2);
+       '["Asked - customer will leave a review", "Asked - customer declined"]'::jsonb, 'closing', 2),
+    (p_location, v_tpl, 'Gave the customer a loyalty card', 'choice',
+       '["Gave a loyalty card", "Customer already has one", "Customer did not want one"]'::jsonb, 'closing', 3);
 
   -- ---------- shift checklists ----------
   insert into public.checklist_templates (location_id, kind, name, sort) values (p_location, 'opening', 'Opening', 1) returning id into v_tpl;

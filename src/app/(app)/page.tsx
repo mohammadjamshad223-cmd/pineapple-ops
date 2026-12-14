@@ -7,7 +7,8 @@ import { ActionButton, ReasonButton } from "@/components/actions";
 import { checkLabor, closeToday, reopenToday } from "@/app/actions/ops";
 import { LaborCard } from "@/components/labor-watcher";
 import { Figure } from "@/components/figure";
-import { PlusIcon, ChevronRightIcon, ChartBarIcon } from "@heroicons/react/24/solid";
+import { PlusIcon, ChevronRightIcon, ChartBarIcon, CheckCircleIcon, ArchiveBoxIcon } from "@heroicons/react/24/solid";
+import type { InventoryDay } from "@/lib/inventory-types";
 
 // How far along a car is, for the little progress bar on each row.
 const STEP: Record<string, number> = { before_photos: 1, package: 2, service: 3, after_photos: 4, closing: 5 };
@@ -20,7 +21,7 @@ export default async function Home() {
   if (error) throw new Error(error.message);
   const tz = location.timezone;
 
-  const [people, runs, { data: tickets }, labor] = await Promise.all([
+  const [people, runs, { data: tickets }, labor, { data: inv }] = await Promise.all([
     clockedIn(supabase, location.id),
     runSummaries(supabase, location.id, day.business_date),
     supabase
@@ -30,7 +31,9 @@ export default async function Home() {
       .eq("business_date", day.business_date)
       .order("ticket_no", { ascending: false }),
     checkLabor(),
+    supabase.rpc("inventory_day", { p_location: location.id }),
   ]);
+  const inventory = inv as InventoryDay | null;
   const active = (tickets ?? []).filter((t) => !["closed", "void"].includes(t.status));
   const closed = (tickets ?? []).filter((t) => t.status === "closed");
 
@@ -157,6 +160,40 @@ export default async function Home() {
           {runs.length === 0 && <p className="text-sm text-zinc-500">No shift checklists set up.</p>}
         </div>
       </div>
+
+      {!day.is_closed && inventory && inventory.items_total > 0 && (
+        <div className="card">
+          <div className="mb-2 flex items-center gap-2">
+            <ArchiveBoxIcon className="size-5 text-zinc-400" />
+            <h2 className="h2">Inventory</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {(["opening", "closing"] as const).map((k) => {
+              const at = k === "opening" ? inventory.opening_counted_at : inventory.closing_counted_at;
+              return (
+                <Link
+                  key={k}
+                  href={`/inventory?kind=${k}`}
+                  className={`press rounded-2xl p-3 ring-1 transition-colors ${
+                    at ? "bg-emerald-50 ring-emerald-200" : "bg-zinc-50 ring-black/5 hover:bg-zinc-100"
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 font-bold">
+                    {at && <CheckCircleIcon className="size-4 text-emerald-600" />}
+                    {k === "opening" ? "Opening count" : "Closing count"}
+                  </span>
+                  <span className="block text-xs text-zinc-500">{at ? `Done ${time(at, tz)}` : "Tap to count"}</span>
+                </Link>
+              );
+            })}
+          </div>
+          {inventory.low.length > 0 && (
+            <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+              Running low: {inventory.low.join(", ")}
+            </p>
+          )}
+        </div>
+      )}
 
       {isOwner && (
         <Link href="/admin/report" className="press card flex items-center gap-4 bg-zinc-900 text-white ring-0">

@@ -18,16 +18,22 @@ import {
   Cog6ToothIcon,
   DocumentMagnifyingGlassIcon,
   ChevronRightIcon,
+  ArchiveBoxIcon,
+  ClockIcon,
+  KeyIcon,
 } from "@heroicons/react/24/outline";
 import { money } from "@/lib/format";
 
 const LINKS = [
+  ["/admin/labor", ClockIcon, "Labor", "Hours, pay and labor % by week or month, payroll CSV"],
+  ["/admin/inventory", ArchiveBoxIcon, "Inventory", "Opening and closing counts, usage, items"],
   ["/admin/employees", UserGroupIcon, "Employees & wages", "Add staff, set pay, fix clock times"],
   ["/admin/menu", CurrencyDollarIcon, "Menu & prices", "Packages, add-ons, membership, discounts"],
   ["/admin/checklists", ClipboardDocumentListIcon, "Checklists", "Opening, mid-shift, closing and per-car lists"],
   ["/admin/photos", CameraIcon, "Photo angles", "Which photos every car needs"],
   ["/members", StarIcon, "Members", "Membership list"],
   ["/admin/settings", Cog6ToothIcon, "Settings", "Hours, review link, labor target, flag sensitivity"],
+  ["/admin/api-keys", KeyIcon, "API keys (Grok)", "Let Grok read the daily summary"],
   ["/admin/audit", DocumentMagnifyingGlassIcon, "Audit log", "Every change: who, what, when, old and new value"],
 ] as const;
 

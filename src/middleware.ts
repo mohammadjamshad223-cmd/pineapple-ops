@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/api/cron", "/manifest.webmanifest", "/sw.js", "/icons"];
+const PUBLIC_PATHS = ["/login", "/api/cron", "/api/v1", "/api/reports", "/manifest.webmanifest", "/sw.js", "/icons"];
 
 function setupProblem(message: string) {
   return new NextResponse(

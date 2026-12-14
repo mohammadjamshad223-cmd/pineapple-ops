@@ -143,11 +143,45 @@ scripts/seed.mjs       creates logins, Shepherd, menu, checklists, sample data
 src/app/(app)/         screens: home, cars, clock, lists, members, owner/*
 src/app/actions/       server actions (call the database functions as the signed-in user)
 src/app/api/photos     receives camera photos, compresses, fingerprints, stores
-src/app/api/cron/daily nightly cleanup job
+src/app/api/cron/daily nightly cleanup job + flag check
+src/app/api/v1/         API for Grok (keys checked in src/lib/api.ts, spec in src/lib/openapi.ts)
 src/components/        camera, checklist row, labor alert, shared buttons
 tests/db.test.ts       rule tests
 ```
 
-## Coming next
-- **Phase 2:** owner nightly dashboard (car count, revenue by package, average ticket, upsell rate vs. same day last week, checklist %, MISSED list, photo gallery) and all flags (rushed checklists, too-fast tickets, photos too close together, reused photos, labor alerts ignored).
-- **Phase 3:** inventory (opening/closing counts, expected vs. actual usage, low stock), labor reports, the Grok API (read access + limited write: mark flags reviewed, add comments) with OpenAPI spec, and the 8:30 PM summary.
+## Owner features (Phase 2 and 3)
+- **Nightly report** (Owner → Open tonight's report): cars, revenue, average ticket and upsells vs. the same day last week, payments, Google reviews, loyalty cards, checklists, labor, inventory, flags and before/after photos.
+- **Flags**: possible shortcuts or cheating, found by the database from server times: too-fast cars, checklists tapped through, photo bursts, reused photos, ignored labor alerts, voids after work, unclosed cars, skipped inventory counts, product missing overnight, unusually high use. Sensitivity is in Location settings.
+- **Inventory**: the MOD counts every item at opening and closing (Home → Inventory). Used = morning − night. A count that goes up is a restock. The owner edits items in Owner → Inventory and can fix a past day.
+- **Labor**: Owner → Labor shows hours, pay and labor % for any range up to 93 days, with a payroll CSV.
+
+## API (for Grok and other tools)
+
+Create a key in **Owner → API keys**. It is shown once; only a SHA-256 hash is stored. Keys belong to one location, can be turned off any time, are limited to 120 requests a minute, and every request is logged (shown on the same page).
+
+- **Wages** (pay rates, pay per person, labor cost in dollars) are only included if the key has "Can see wages" on. Hours and labor % are always included.
+- **Writes** are limited to marking a flag reviewed and commenting on a flag, need a key with writing on, and need the key in a header. Changes are logged under the key's name ("API: Grok").
+- Send the key as `Authorization: Bearer pk_live_...`. GET requests also accept `?key=pk_live_...` for tools that can only open a link; the key then appears in server logs, so turn it off and make a new one if it leaks.
+
+| Method | Path | What |
+|---|---|---|
+| GET | `/api/v1/me` | Check a key |
+| GET | `/api/v1/summary?date=&format=text` | Plain-English day summary (the 8:30 PM report) |
+| GET | `/api/v1/reports/nightly?date=` (also `/api/reports/nightly`) | Full nightly report JSON |
+| GET | `/api/v1/flags?status=open\|reviewed\|all&from=&to=` | Flags with comments |
+| POST | `/api/v1/flags/{id}/review` `{"note": "..."}` | Mark reviewed (write keys) |
+| POST | `/api/v1/flags/{id}/comments` `{"body": "..."}` | Comment (write keys) |
+| GET | `/api/v1/labor?from=&to=` | Labor hours/% (pay with wages on) |
+| GET | `/api/v1/inventory?date=` | Counts, usage, restocks, low items |
+| GET | `/api/v1/openapi.json` | OpenAPI 3.1 description (no key needed) |
+
+Dates are `YYYY-MM-DD` business dates in Houston time; the default is today.
+
+```bash
+curl -H "Authorization: Bearer $KEY" "https://pineapple-ops.vercel.app/api/v1/summary?format=text"
+```
+
+**Grok 8:30 PM summary:** after creating a key, the API keys page shows a ready-made prompt. In Grok, create a daily task at 8:30 PM and paste it.
+
+## Updating an existing database
+Each phase that changes the database comes with a paste-once file in `supabase/` (`phase2-update.sql`, `phase3-update.sql`). Run it in Supabase → SQL Editor **before** deploying that phase's code. New projects use `setup-all-in-one.sql`, which already includes everything.
