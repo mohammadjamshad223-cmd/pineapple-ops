@@ -7,7 +7,14 @@ import { createClient } from "@supabase/supabase-js";
  * those writes go through the database functions as the signed-in user.
  */
 export function createAdminClient() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!.trim().replace(/\/$/, ""), process.env.SUPABASE_SERVICE_ROLE_KEY!.trim(), {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) {
+    throw new Error(
+      "Server setup problem: SUPABASE_SERVICE_ROLE_KEY is missing in Vercel (Settings → Environment Variables), then Redeploy.",
+    );
+  }
+  return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

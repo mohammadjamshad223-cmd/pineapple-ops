@@ -163,7 +163,11 @@ export async function postPhoto(fields: Record<string, string>, photo: Blob, cap
   try {
     const res = await fetch("/api/photos", { method: "POST", body: fd });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { error: json.error ?? "Upload failed. Check the signal and try again." };
+    if (!res.ok) {
+      if (json.error) return { error: json.error };
+      if (res.status === 413) return { error: "Photo too large for the server. Try again." };
+      return { error: `Upload failed (server error ${res.status}). Try again; if it keeps happening, tell the owner.` };
+    }
     return {};
   } catch {
     return { error: "No internet connection. Move closer to the Wi-Fi and try again." };

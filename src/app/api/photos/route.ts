@@ -13,6 +13,16 @@ export const runtime = "nodejs";
  * The SERVER time of arrival is what gets recorded. The phone's clock is stored for comparison only.
  */
 export async function POST(req: Request) {
+  try {
+    return await handle(req);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error("photo upload failed:", message);
+    return NextResponse.json({ error: `Photo not saved: ${message}` }, { status: 500 });
+  }
+}
+
+async function handle(req: Request) {
   const supabase = await createClient();
   const {
     data: { user },

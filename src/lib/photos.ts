@@ -46,7 +46,7 @@ export async function processPhoto(input: Buffer) {
 export async function uploadPhoto(path: string, bytes: Buffer) {
   const admin = createAdminClient();
   const { error } = await admin.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: "image/jpeg", upsert: false });
-  if (error) throw new Error(`Photo upload failed: ${error.message}`);
+  if (error) throw new Error(`storage upload failed (${error.message})`);
 }
 
 export async function removePhotos(paths: string[]) {
