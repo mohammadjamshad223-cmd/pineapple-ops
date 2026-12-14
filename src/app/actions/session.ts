@@ -11,7 +11,13 @@ export async function signIn(fd: FormData): Promise<ActionResult> {
     email: String(fd.get("email") ?? "").trim(),
     password: String(fd.get("password") ?? ""),
   });
-  if (error) return { ok: false, error: "Wrong email or password" };
+  if (error) {
+    if (error.code === "invalid_credentials") return { ok: false, error: "Wrong email or password" };
+    if (error.code === "email_not_confirmed")
+      return { ok: false, error: "This login is not confirmed yet. In Supabase: Authentication → Users → confirm the user." };
+    console.error("sign-in failed", error.status, error.code, error.message);
+    return { ok: false, error: `Sign-in problem: ${error.message}${error.code ? ` (${error.code})` : ""}` };
+  }
   redirect("/");
 }
 
