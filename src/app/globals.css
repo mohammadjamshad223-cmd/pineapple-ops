@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #f2a305;
+  --brand-dark: #d18c00;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+}
+
+html,
+body {
+  background: #f4f4f5;
+  color: #18181b;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 disabled:shadow-none;
+  }
+  .btn-lg {
+    @apply min-h-16 text-lg;
+  }
+  .btn-primary {
+    @apply bg-brand text-black hover:bg-brand-dark;
+  }
+  .btn-dark {
+    @apply bg-zinc-900 text-white hover:bg-zinc-800;
+  }
+  .btn-green {
+    @apply bg-emerald-600 text-white hover:bg-emerald-700;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-ghost {
+    @apply border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50;
+  }
+  .card {
+    @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200;
+  }
+  .input {
+    @apply block min-h-12 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/40;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold text-zinc-600;
+  }
+  .h1 {
+    @apply text-2xl font-extrabold tracking-tight;
+  }
+  .h2 {
+    @apply text-lg font-bold;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold;
+  }
+  .table {
+    @apply w-full text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-zinc-200 px-2 py-2 text-xs font-bold uppercase text-zinc-500;
+  }
+  .table td {
+    @apply border-b border-zinc-100 px-2 py-2 align-top;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(-8px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
