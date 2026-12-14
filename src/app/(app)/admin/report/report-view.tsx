@@ -21,6 +21,7 @@ import { ChevronLeftIcon, ChevronRightIcon, CameraIcon } from "@heroicons/react/
 import { Figure } from "@/components/figure";
 import { reviewFlag, reopenFlag } from "@/app/actions/admin";
 import { money, time, dayLabel } from "@/lib/format";
+import { qty, type InventoryDay } from "@/lib/inventory-types";
 
 // ---------- types (shape of public.nightly_report) ----------
 type DayNumbers = {
@@ -56,6 +57,8 @@ export type Report = {
   packages: { name: string; cars: number; revenue: number; avg_minutes: number | null; min_minutes: number | null }[];
   addons: { name: string; count: number; upsold: number; revenue: number }[];
   reviews: { asked: number; will_review: number; declined: number };
+  loyalty?: { asked: number; gave: number; already_has: number; declined: number };
+  inventory?: InventoryDay;
   checklists: { run_id: string; name: string; total: number; done: number; late: number; missed: number; pending: number; excused: number }[];
   missed: { label: string; list: string; due_at: string; run_id: string }[];
   late: { label: string; list: string; due_at: string; completed_at: string }[];
@@ -94,6 +97,8 @@ const FLAG_HELP: Record<string, string> = {
   labor_over_after_alert: "Labor stayed over target after the MOD acknowledged the alert.",
   void_after_work: "Car was voided after work started. Make sure it wasn't a cash wash.",
   unclosed_ticket: "Car was never closed. It may have been paid but not recorded.",
+  inventory_count_missing: "The opening or closing inventory count was skipped.",
+  inventory_unusual: "Product went missing overnight or was used far more than usual.",
 };
 
 function shiftDate(d: string, days: number) {
@@ -309,6 +314,22 @@ export function ReportView({ report: r, gallery, today }: { report: Report; gall
         />
       </Section>
 
+      {/* Loyalty cards */}
+      {r.loyalty && r.loyalty.asked > 0 && (
+        <Section title="Loyalty cards">
+          <ProgressBar
+            label="Cars that got a loyalty card or already had one"
+            value={r.loyalty.gave + r.loyalty.already_has}
+            max={Math.max(1, r.loyalty.asked)}
+            hasValueLabel
+            formatValueLabel={(v, m) => `${v} of ${m}`}
+          />
+          <Text type="supporting">
+            {r.loyalty.gave} new cards given · {r.loyalty.already_has} already had one · {r.loyalty.declined} didn&apos;t want one
+          </Text>
+        </Section>
+      )}
+
       {/* Checklists */}
       <Section title="Checklists">
         <VStack gap={3}>
@@ -350,8 +371,40 @@ export function ReportView({ report: r, gallery, today }: { report: Report; gall
             description={r.labor.alerts ? `${r.labor.alerts_acknowledged} acknowledged` : "None. Stayed under target."}
             endContent={<Num>{r.labor.alerts}</Num>}
           />
+          <Item label="Week and month view" description="Hours and pay per person, labor % per day" href="/admin/labor" />
         </List>
       </Section>
+
+      {/* Inventory */}
+      {r.inventory && r.inventory.items_total > 0 && (
+        <Section title="Inventory">
+          <List hasDividers density="compact">
+            <Item
+              label="Counts"
+              description={`Opening ${r.inventory.opening_counted_at ? time(r.inventory.opening_counted_at, r.location.timezone) : "not done"} · Closing ${
+                r.inventory.closing_counted_at ? time(r.inventory.closing_counted_at, r.location.timezone) : "not done"
+              }`}
+              href={`/admin/inventory?date=${r.date}`}
+            />
+            {r.inventory.items
+              .filter((i) => i.used || i.missing_overnight || i.is_low)
+              .map((i) => (
+                <Item
+                  key={i.id}
+                  label={i.name}
+                  description={[
+                    i.missing_overnight ? `${qty(i.missing_overnight)} missing overnight` : null,
+                    i.is_low ? "running low" : null,
+                    i.avg_used_14d !== null ? `usually ${qty(i.avg_used_14d)}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  endContent={<Num>{i.used ? `${qty(i.used)} ${i.unit}` : "—"}</Num>}
+                />
+              ))}
+          </List>
+        </Section>
+      )}
 
       {/* Photos */}
       <Gallery cars={gallery} />
