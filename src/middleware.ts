@@ -3,11 +3,28 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/api/cron", "/manifest.webmanifest", "/sw.js", "/icons"];
 
+function setupProblem(message: string) {
+  return new NextResponse(
+    `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;padding:24px;max-width:560px;margin:auto"><h1 style="font-size:22px">App setup is not finished</h1><p>${message}</p><p>In Vercel: Settings &rarr; Environment Variables, check the names and values, then Deployments &rarr; &#8943; &rarr; Redeploy.</p></body>`,
+    { status: 503, headers: { "content-type": "text/html; charset=utf-8" } },
+  );
+}
+
 export async function middleware(request: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const missing = [
+    !url && "NEXT_PUBLIC_SUPABASE_URL",
+    !key && "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  ].filter(Boolean);
+  if (missing.length) return setupProblem(`Missing: ${missing.join(", ")}.`);
+  if (!/^https?:\/\/[^/]+$/.test(url!.trim().replace(/\/$/, "")))
+    return setupProblem("NEXT_PUBLIC_SUPABASE_URL should look like https://abcd1234.supabase.co (nothing after .co).");
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url!.trim().replace(/\/$/, ""),
+    key!.trim(),
     {
       cookies: {
         getAll() {
@@ -22,9 +39,14 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user = null;
+  try {
+    ({
+      data: { user },
+    } = await supabase.auth.getUser());
+  } catch {
+    return setupProblem("The app could not reach Supabase. Check NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+  }
 
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
